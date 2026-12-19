@@ -829,3 +829,19 @@ dialog a {
 .retry {
   margin-top: 8px;
 }
+.runner-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.runner-note a {
+  font-size: 14px;
+  font-weight: 660;
+  color: var(--purple);
+  gap: 5px;
+}
+.runner-note a:hover {
+  text-decoration: underline;
+}

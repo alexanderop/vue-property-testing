@@ -49,11 +49,19 @@ export function journeys(bug: Bug) {
 }
 
 export function runChecks(bug: Bug, mode: Mode, seed: number) {
+  const cases: Action[][] = []
   let original: string[] = []
+  // Keep the search separate from the shrinking attempts.
+  function record(actions: Action[], run: ReturnType<typeof trace>) {
+    if (original.length) return
+    cases.push(actions)
+    if (run.failed) original = run.steps.map((step) => step.label)
+  }
+
   const result = fc.check(
     fc.property(journeys(bug), (actions) => {
       const run = trace(bug, mode, actions)
-      if (run.failed && !original.length) original = run.steps.map((step) => step.label)
+      record(actions, run)
       return !run.failed
     }),
     { seed, numRuns: 100 },
@@ -63,6 +71,7 @@ export function runChecks(bug: Bug, mode: Mode, seed: number) {
     runs: result.numRuns,
     shrinks: result.numShrinks,
     original,
+    cases,
     failure: result.counterexample?.[0] ?? null,
   }
 }

@@ -57,3 +57,21 @@ test('a count check misses the manual failure, then Fixed replays it', async ({ 
   await expect(status).toContainText('Example passed')
   await expect(page.getByRole('checkbox', { name: 'Pack camera' })).toHaveCount(0)
 })
+
+test('deleting a duplicate keeps its twin', async ({ page }) => {
+  await page.goto('./?bug=twins&mode=fixed')
+  const twins = page.getByRole('checkbox', { name: 'Pack camera' })
+  await expect(twins).toHaveCount(2)
+  await page.getByRole('button', { name: 'Delete Pack camera' }).first().click()
+  await expect(twins).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'Priority for Pack camera, High' })).toBeVisible()
+})
+
+test('a late response keeps a new edit', async ({ page }) => {
+  await page.goto('./?bug=sync&mode=fixed')
+  await page.getByRole('button', { name: 'Start save' }).click()
+  const camera = page.getByRole('checkbox', { name: 'Pack camera' })
+  await camera.check()
+  await page.getByRole('button', { name: 'Finish save' }).click()
+  await expect(camera).toBeChecked()
+})

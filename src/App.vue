@@ -17,10 +17,11 @@ import {
   ChevronDown,
   ArrowRight,
 } from '@lucide/vue'
+import TestWalkthrough from './components/TestWalkthrough.vue'
 import Checklist from './components/Checklist.vue'
-import { initial, update, type Action, type Bug } from './todos'
-import { describe, lessons, bugs } from './scenarios'
-import { violation } from './properties'
+import { initial, type Action, type Bug } from './todos'
+import { lessons, bugs } from './scenarios'
+import { takeStep, type Step } from './properties'
 import { runChecks } from './generate'
 const base = import.meta.env.BASE_URL
 const repo = 'https://github.com/alexanderop/vue-property-testing'
@@ -34,17 +35,15 @@ const help = ref<HTMLDialogElement>()
 const busy = ref(false)
 const seed = ref(42)
 const result = shallowRef<ReturnType<typeof runChecks>>()
-const moves = ref<{ label: string; error: string | null }[]>([])
-const failure = computed(() => moves.value.find((m) => m.error)?.error)
+const moves = shallowRef<Step[]>([])
+const failure = computed(() => moves.value.at(-1)?.error)
 const replay = shallowRef<Action[]>()
-const manualSteps: Action[] = []
 const countCheck = ref<boolean>()
 const checklistKey = ref(0)
 let version = 0
 function clear() {
   version++
   checklistKey.value++
-  manualSteps.length = 0
   countCheck.value = undefined
   busy.value = false
   moves.value = []
@@ -52,10 +51,12 @@ function clear() {
   result.value = undefined
   replay.value = undefined
 }
-function select(newBug: Bug, isFixed: boolean) {
+function select(newBug: Bug, isFixed: boolean, requested?: Action[]) {
   const last =
     newBug === bug.value
-      ? (replay.value ?? (failure.value ? [...manualSteps] : undefined))
+      ? (requested ??
+        replay.value ??
+        (failure.value ? moves.value.map((m) => m.action) : undefined))
       : undefined
   clear()
   if (newBug !== bug.value) seed.value = 42
@@ -65,29 +66,26 @@ function select(newBug: Bug, isFixed: boolean) {
   if (last) void play(last)
 }
 function step(action: Action) {
-  const before = state.value
-  const after = update(before, action, mode.value)
-  const error = violation(before, action, after)
+  const move = takeStep(state.value, action, mode.value)
+  const { before, after } = move
+  countCheck.value = undefined
   if (action.type === 'check') {
     const difference =
       after.rows.filter((r) => r.done).length - before.rows.filter((r) => r.done).length
     countCheck.value = Math.abs(difference) === 1
   }
-  moves.value.push({ label: describe(before, action), error })
+  moves.value = [...moves.value, move]
   state.value = after
 }
 function manual(action: Action) {
   if (busy.value) return
-  if (replay.value || result.value || failure.value) moves.value = []
   replay.value = undefined
   result.value = undefined
-  manualSteps.push(action)
   step(action)
 }
 async function play(actions: Action[], report?: ReturnType<typeof runChecks>) {
   clear()
   const current = version
-  manualSteps.push(...actions)
   replay.value = actions
   result.value = report
   busy.value = true
@@ -128,7 +126,7 @@ function run() {
       <div>
         <div class="kicker"><span></span>Vue + TypeScript playground</div>
         <h1>One todo list. <em>Five bugs.</em></h1>
-        <p>Try to break the app yourself, or let property-based tests find a bug for you.</p>
+        <p>Pick a bug, run the tests and see which action breaks the rule.</p>
       </div>
       <img class="mascot" src="./hunt.svg" alt="" width="245" height="147" />
     </div>
@@ -185,7 +183,7 @@ function run() {
             <div v-else-if="failure" class="status red"><CircleX />{{ failure }}</div>
             <div v-else class="status green">
               <CircleCheck />{{
-                result ? '100 cases passed' : replay ? 'Example passed' : 'No violation so far'
+                result ? '100 cases passed' : replay ? 'Example passed' : 'Last action passed'
               }}
             </div>
           </template>
@@ -225,10 +223,23 @@ function run() {
             }}
           </button>
         </div>
-        <small>fast-check generates actions and stops at the first failure.</small>
+        <div class="runner-note">
+          <small>fast-check stops at the first failure.</small>
+          <a href="#inside"><CodeXml :size="16" />See the test</a>
+        </div>
       </section>
     </div>
-    <details :key="bug" class="details card">
+    <TestWalkthrough
+      :key="bug"
+      :bug="bug"
+      :mode="mode"
+      :moves="moves"
+      :report="result"
+      :busy="busy"
+      @run="run"
+      @compare="select(bug, !fixed, $event)"
+    />
+    <details :key="'fix-' + bug" class="details card">
       <summary>
         <CodeXml :size="22" />What went wrong?<ChevronDown class="chevron" :size="20" />
       </summary>
@@ -266,6 +277,10 @@ function run() {
       <li>
         <b>Run 100 cases.</b> fast-check generates sequences from a fresh list. If a sequence breaks
         the rule, it tries to shorten it. We replay the smaller example here.
+      </li>
+      <li>
+        <b>See the test.</b> Use the arrows to compare each step with the rule. Explore the
+        generated inputs and the separate browser tests below.
       </li>
       <li>
         <b>Switch to Fixed.</b> The same example runs against the corrected code. Run more cases to

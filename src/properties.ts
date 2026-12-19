@@ -1,21 +1,13 @@
-import { initial, update, type Action, type Bug, type Mode, type Rows, type State } from './todos'
+import { initial, update, type Action, type Bug, type Mode, type State } from './todos'
 import { describe } from './scenarios'
-
-function same(a: Rows, b: Rows) {
-  return (
-    a.length === b.length &&
-    a.every((r, i) => {
-      const other = b[i]
-      return (
-        other &&
-        r.id === other.id &&
-        r.title === other.title &&
-        r.done === other.done &&
-        r.priority === other.priority
-      )
-    })
-  )
-}
+import {
+  onlyClickedChanged,
+  onlyTargetRemoved,
+  respectsLock,
+  saveKeptEdits,
+  reloadKeptList,
+  same,
+} from './checks'
 
 // Check two snapshots. Never ask the handler which row it meant to change.
 export function violation(before: State, action: Action, after: State): string | null {
@@ -23,6 +15,7 @@ export function violation(before: State, action: Action, after: State): string |
     rows = after.rows
   switch (action.type) {
     case 'check': {
+      if (onlyClickedChanged(old, rows, action.id)) break
       const changed = old.filter((r, i) => rows[i]?.done !== r.done)
       if (changed.length !== 1 || changed[0]?.id !== action.id) {
         const target = old.find((r) => r.id === action.id)
@@ -30,33 +23,21 @@ export function violation(before: State, action: Action, after: State): string |
           'Clicked ' + target?.title + ', but ' + (changed[0]?.title ?? 'nothing') + ' changed.'
         )
       }
-      if (
-        !same(
-          old,
-          rows.map((r) => (r.id === action.id ? { ...r, done: !r.done } : r)),
-        )
-      )
-        return 'Another field changed with the checkbox.'
-      break
+      return 'Another field changed with the checkbox.'
     }
     case 'remove':
-      if (
-        !same(
-          old.filter((r) => r.id !== action.id),
-          rows,
-        )
-      )
+      if (!onlyTargetRemoved(old, rows, action.id))
         return 'Deleted ' + (old.length - rows.length) + ' rows with one click.'
       break
     case 'choose':
-      if (before.locked && !same(old, rows))
+      if (!respectsLock(before, after))
         return 'Priority changed to ' + action.priority + ' while locked.'
       break
     case 'finish':
-      if (!same(old, rows)) return 'The old response overwrote a newer edit.'
+      if (!saveKeptEdits(before, after)) return 'The old response overwrote a newer edit.'
       break
     case 'reload':
-      if (!same(old, rows)) return 'Reload brought back an edit you undid.'
+      if (!reloadKeptList(before, after)) return 'Reload brought back an edit you undid.'
       break
     case 'filter':
       if (!same(old, rows)) return 'Filtering changed the underlying list.'
@@ -64,15 +45,22 @@ export function violation(before: State, action: Action, after: State): string |
   return null
 }
 
+export function takeStep(before: State, action: Action, mode: Mode) {
+  const after = update(before, action, mode)
+  const error = violation(before, action, after)
+  return { action, label: describe(before, action), error, before, after }
+}
+
+export type Step = ReturnType<typeof takeStep>
+
 export function trace(bug: Bug, mode: Mode, actions: Action[]) {
   let state = initial(bug)
-  const steps: { action: Action; label: string; error: string | null }[] = []
+  const steps: Step[] = []
   for (const action of actions) {
-    const next = update(state, action, mode)
-    const error = violation(state, action, next)
-    steps.push({ action, label: describe(state, action), error })
-    state = next
-    if (error) break
+    const step = takeStep(state, action, mode)
+    steps.push(step)
+    state = step.after
+    if (step.error) break
   }
   return { steps, state, failed: Boolean(steps.at(-1)?.error) }
 }
