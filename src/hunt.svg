@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 254 145" fill="none" stroke="#262432" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-<path d="M3 109C48 146 99 104 69 84S46 150 113 98" stroke-width="2.2" stroke-dasharray="5 7"/>
+<path d="M3 109C48 146 99 104 69 84S46 150 113 98" stroke-width="2.2" stroke="#c7bbf8" stroke-dasharray="5 7"/>
 <g transform="rotate(-14 152 67)">
 <rect x="188" y="86" width="65" height="16" rx="8" transform="rotate(47 188 86)" fill="#b9ef70"/>
 <path d="m192 94 13 14" stroke-width="2"/>
@@ -13,6 +13,6 @@
 <g fill="#252334" stroke="none"><circle cx="143" cy="68" r="3.7"/><circle cx="161" cy="68" r="3.7"/><circle cx="144" cy="79" r="3.3"/><circle cx="160" cy="79" r="3.3"/></g>
 <path d="M146 51v2m11-2v2" stroke="white" stroke-width="4"/></g>
 </g>
-<path d="m74 15 3 10 10 3-10 3-3 10-3-10-10-3 10-3z" fill="#c6f17b" stroke-width="2"/>
-<path d="m220 36 8-11m-2 23 14-3M98 126l1 9m-5-5 9 1" stroke-width="2.6"/>
+<path d="m74 15 3 10 10 3-10 3-3 10-3-10-10-3 10-3z" fill="#c6f17b" stroke="#c6f17b" stroke-width="2"/>
+<path d="m220 36 8-11m-2 23 14-3M98 126l1 9m-5-5 9 1" stroke="#dad1ff" stroke-width="2.6"/>
 </svg>

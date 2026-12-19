@@ -17,17 +17,25 @@
   font:
     16px DM,
     sans-serif;
-  color: #232230;
-  --ink: #232230;
-  --muted: #666578;
-  --purple: #6642d9;
-  --line: #dedde5;
-  --lav: #ae9aff;
+  color-scheme: dark;
+  color: var(--ink);
+  --page: #101019;
+  --surface: #1c1c2a;
+  --raised: #2b2a40;
+  --ink: #f5f4fc;
+  --muted: #b7b6c9;
+  --purple: #b9a5ff;
+  --tint: #3c325d;
+  --line: #393849;
+  --danger: #ffaba6;
+  --danger-bg: #462831;
+  --success: #89e8be;
+  --success-bg: #193b34;
   --mono: Jet, monospace;
 }
 body {
   margin: 0;
-  background: #f8f8f4 radial-gradient(#dfdfe0 0.7px, transparent 0.9px) 0 0/17px 17px;
+  background: var(--page) radial-gradient(#29283b 0.7px, transparent 0.9px) 0 0/17px 17px;
 }
 .wrap {
   width: min(1112px, 92%);
@@ -96,14 +104,14 @@ button:enabled:active {
 }
 :focus-visible,
 input:focus-visible + .box {
-  outline: 3px solid #8061fb;
+  outline: 3px solid var(--purple);
   outline-offset: 3px;
 }
 svg {
   flex: none;
 }
 nav {
-  background: #fff;
+  background: var(--page);
   border-bottom: 1px solid var(--line);
 }
 nav .wrap,
@@ -126,14 +134,14 @@ nav .wrap {
   font-weight: 670;
 }
 .navlinks a {
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid #68647d;
   border-radius: 8px;
   padding: 8px 14px;
 }
 .navlinks a:hover,
 .tool:hover:enabled,
 .secondary:hover:enabled {
-  background: #ebe7fe;
+  background: var(--tint);
   color: var(--ink);
 }
 .navlinks button:hover,
@@ -183,13 +191,13 @@ em:after {
   bottom: 1px;
   width: 99%;
   height: 8%;
-  background: #c9baff;
+  background: #7559bc;
   clip-path: polygon(0 60%, 25% 7%, 83% 0, 100% 80%, 65% 58%, 0 100%);
   z-index: -1;
 }
 .hero p {
   font-size: 17px;
-  color: #565568;
+  color: var(--muted);
   line-height: 1.5;
 }
 .mascot {
@@ -205,9 +213,9 @@ em:after {
 }
 .tabs button,
 .card {
-  border: 1.5px solid #d6d5de;
+  border: 1.5px solid var(--line);
   border-radius: 16px;
-  background: #fff;
+  background: var(--surface);
 }
 .tabs button {
   padding: 15px 4px;
@@ -219,9 +227,9 @@ em:after {
   border-color: var(--purple);
 }
 .tabs button[aria-pressed='true'] {
-  color: white;
-  background: var(--ink);
-  border-color: var(--ink);
+  color: var(--ink);
+  background: var(--tint);
+  border-color: var(--purple);
 }
 .tabs span {
   color: var(--purple);
@@ -237,7 +245,7 @@ em:after {
   align-items: stretch;
 }
 .card {
-  box-shadow: 0 3px 0 #24223412;
+  box-shadow: 0 3px 0 #0003;
   padding: 25px 27px;
   min-width: 0;
 }
@@ -284,11 +292,11 @@ summary svg {
   color: var(--muted);
 }
 .filters button[aria-pressed='true'] {
-  color: #5432c1;
-  background: #ede8ff;
+  color: #d8ccff;
+  background: var(--tint);
 }
 .filters button:hover:enabled {
-  background: #f2effa;
+  background: var(--raised);
 }
 .remaining,
 .scenario-tools small {
@@ -343,7 +351,7 @@ label input {
 .box {
   width: 20px;
   height: 20px;
-  border: 1.6px solid #adaab9;
+  border: 1.6px solid #9492aa;
   border-radius: 6px;
   display: grid;
   place-items: center;
@@ -352,11 +360,11 @@ label input {
 .completed .box {
   background: var(--purple);
   border-color: var(--purple);
-  color: white;
+  color: var(--page);
 }
 .completed span:last-child {
   text-decoration: line-through;
-  color: #797884;
+  color: #aaa9bd;
 }
 label:hover .box {
   border-color: var(--purple);
@@ -371,25 +379,25 @@ label:hover .box {
   border-radius: 6px;
 }
 .High {
-  background: #ffe9e6;
-  color: #ae3934;
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 .Medium {
-  background: #fff2cf;
-  color: #905900;
+  background: #40321e;
+  color: #ffce7e;
 }
 .Low {
-  background: #daf5e8;
-  color: #137152;
+  background: var(--success-bg);
+  color: var(--success);
 }
 .options {
   position: absolute;
   right: 0;
   top: calc(100% + 4px);
   padding: 4px;
-  background: white;
+  background: var(--raised);
   border-radius: 9px;
-  box-shadow: 0 5px 20px #27234425;
+  box-shadow: 0 5px 20px #0007;
   border: 1px solid var(--line);
   z-index: 3;
   min-width: 130px;
@@ -401,18 +409,18 @@ label:hover .box {
   font-size: 14px;
 }
 .options button:hover {
-  background: #ede8ff;
+  background: var(--tint);
 }
 .remove:hover:enabled {
-  color: #ae3934;
-  background: #ffe9e6;
+  color: var(--danger);
+  background: var(--danger-bg);
 }
 .empty {
   padding: 16px;
   color: var(--muted);
 }
 form {
-  border: 1px dashed #bbb8c8;
+  border: 1px dashed #696781;
   padding: 8px 10px 8px 14px;
   border-radius: 10px;
   color: var(--muted);
@@ -426,11 +434,14 @@ form input {
   color: var(--ink);
   font-size: 16px;
 }
+form input::placeholder {
+  color: var(--muted);
+}
 form button {
   padding: 6px 12px;
   font-size: 14px;
-  color: #5532cb;
-  background: #ede8ff;
+  color: #d8ccff;
+  background: var(--tint);
   border-radius: 6px;
 }
 .runner {
@@ -438,7 +449,7 @@ form button {
   color: white;
   display: flex;
   flex-direction: column;
-  border-color: #232232;
+  border-color: #49455f;
 }
 .runner .cardhead {
   margin-bottom: 26px;
@@ -541,7 +552,7 @@ h3 {
 }
 .primary {
   color: #1e163b;
-  background: #b9a5ff;
+  background: var(--purple);
 }
 .primary:hover:enabled {
   background: #cbbaff;
@@ -589,12 +600,12 @@ details[open] .chevron {
 .diff code {
   padding: 10px;
   border-radius: 6px;
-  background: #ffefeb;
-  color: #972d28;
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 .diff code + code {
-  background: #e5f7ea;
-  color: #166335;
+  background: var(--success-bg);
+  color: var(--success);
 }
 .inside a,
 dialog a {
@@ -613,6 +624,7 @@ footer a {
   font-weight: 650;
 }
 dialog {
+  background: var(--surface);
   max-width: min(490px, 92%);
   padding: 26px;
   border: 1px solid var(--line);
@@ -621,7 +633,7 @@ dialog {
   color: inherit;
 }
 dialog::backdrop {
-  background: #19182988;
+  background: #080811bb;
 }
 dialog li,
 dialog a {
